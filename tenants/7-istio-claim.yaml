@@ -1,0 +1,9 @@
+# 7-istio-claim.yaml
+apiVersion: infra.devops.local/v1alpha1
+kind: IstioMesh
+metadata:
+  name: my-cluster-mesh
+  namespace: default
+spec:
+  version: "1.22.0"
+  profile: "default"

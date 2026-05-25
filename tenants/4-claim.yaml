@@ -1,0 +1,13 @@
+# 4-claim-v2.yaml
+apiVersion: devops.local/v2
+kind: Microservice
+metadata:
+  name: test-app-v2
+  namespace: default
+spec:
+  image: "stefanprodan/podinfo:latest"
+  port: 9898
+  ingressHost: "podinfo.local"
+  configMapData:
+    PODINFO_UI_COLOR: "#34577c"
+    PODINFO_UI_MESSAGE: "Crossplane v2 works with ConfigMaps!"

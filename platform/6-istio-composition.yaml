@@ -1,0 +1,59 @@
+# 6-istio-composition.yaml
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: istio-helm-pipeline
+spec:
+  compositeTypeRef:
+    apiVersion: infra.devops.local/v1alpha1
+    kind: XIstioMesh
+  mode: Pipeline
+  pipeline:
+  - step: patch-and-transform
+    functionRef:
+      name: function-patch-and-transform
+    input:
+      apiVersion: pt.fn.crossplane.io/v1beta1
+      kind: Resources
+      resources:
+      
+      # --- 1. ISTIO BASE ---
+      - name: istio-base
+        base:
+          apiVersion: helm.crossplane.io/v1beta1
+          kind: Release
+          spec:
+            providerConfigRef:
+              name: default
+            forProvider:
+              chart:
+                name: base
+                repository: https://istio-release.storage.googleapis.com/charts
+                version: "placeholder"
+              namespace: istio-system
+              set:
+                - name: defaultRevision
+                  value: default
+        patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.version
+          toFieldPath: spec.forProvider.chart.version
+          
+      # --- 2. ISTIOD (CONTROL PLANE) ---
+      - name: istiod
+        base:
+          apiVersion: helm.crossplane.io/v1beta1
+          kind: Release
+          spec:
+            providerConfigRef:
+              name: default
+            forProvider:
+              chart:
+                name: istiod
+                repository: https://istio-release.storage.googleapis.com/charts
+                version: "placeholder"
+              namespace: istio-system
+        patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.version
+          toFieldPath: spec.forProvider.chart.version
